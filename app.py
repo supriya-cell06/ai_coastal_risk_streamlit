@@ -72,7 +72,6 @@ with st.sidebar:
             "🗺️ Coastal Risk Map",
             "🤖 AI Risk Analysis",
             "📄 Reports",
-            "⚙️ Admin Panel",
             "ℹ️ About Project",
         ],
     )
