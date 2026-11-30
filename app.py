@@ -407,7 +407,7 @@ elif page == "🤖 AI Risk Analysis":
             "historical_flood_frequency": flood,
         }
         res = predict_coastal_risk(params)
-       log_prediction(loc_name, state, params, res["risk_level"], res["risk_probability"], username=current_user)
+        log_prediction(loc_name, state, params, res["risk_level"], res["risk_probability"], username=current_user)
 
         # Save in session state for PDF report download
         st.session_state["last_prediction"] = {
