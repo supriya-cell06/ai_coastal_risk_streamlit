@@ -639,26 +639,6 @@ elif page == "⚙️ Admin Panel":
             st.success(f"Model retrained successfully! New Test Accuracy: {payload['accuracy']}%")
         st.subheader("Prediction History Log")
         st.dataframe(get_prediction_history(50), use_container_width=True)
-
-# ==========================================
-# 7. ABOUT PROJECT
-# ==========================================
-elif page == "ℹ️ About Project":
-    st.title("ℹ️ About AI-Based Coastal Risk Mapping")
-    st.markdown("""
-    ### Project Overview
-    **AI-Based Coastal Risk Mapping** combines **Geographic Information Systems (GIS)**, **Machine Learning (Random Forest)**,
-    and **Interactive Data Visualization** to assess coastal vulnerability along India's major coastlines.
-
-    ### Technology Stack
-    - **Frontend & App Framework:** Streamlit (with custom dark GIS theme)
-    - **Interactive Mapping:** Leaflet.js via Folium & `streamlit-folium` (OpenStreetMap + Heatmap)
-    - **AI / Machine Learning:** Scikit-learn Random Forest Classifier, Pandas, NumPy
-    - **Data Visualization:** Plotly Interactive Charts
-    - **Database:** SQLite (`database/coastal_risk.db`)
-    - **PDF Generation:** ReportLab
-
-    ### Academic Disclaimer
     All environmental datasets and AI risk predictions in this application are **simulated for educational and demonstration purposes**.
     They do not constitute official government hazard advisories or real-time disaster warnings.
     """)
