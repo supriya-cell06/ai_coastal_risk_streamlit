@@ -207,7 +207,7 @@ elif page == "🗺️ Coastal Risk Map":
     center_lon = filtered["longitude"].mean() if not filtered.empty else 77.5
     zoom = 7 if sel_state != "All States" else 5
 
-    m = folium.Map(location=[center_lat, center_lon], zoom_start=zoom, tiles="CartoDB dark_matter")
+  m = folium.Map(location=[center_lat, center_lon], zoom_start=zoom, tiles="OpenStreetMap")
 
     color_map = {"High Risk": "red", "Medium Risk": "orange", "Low Risk": "green"}
     heat_data = []
