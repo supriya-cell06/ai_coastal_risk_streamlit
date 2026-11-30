@@ -435,7 +435,7 @@ elif page == "🤖 AI Risk Analysis":
             fig_fi = px.bar(
                 fi_df, x="importance", y="feature", orientation="h",
                 title="Random Forest Feature Importance (%)",
-                color="importance", color_continuous_scale="Cyan",
+                color="importance", color_continuous_scale="Teal",
             )
             fig_fi.update_layout(yaxis=dict(autorange="reversed"), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#e2e8f0")
             st.plotly_chart(fig_fi, use_container_width=True)
