@@ -153,7 +153,7 @@ if not st.session_state["logged_in_user"]:
                 else:
                     st.error("That username is already taken.")
     st.stop()
-    current_user = st.session_state["logged_in_user"]
+current_user = st.session_state["logged_in_user"]
 
 # Sidebar Navigation
 with st.sidebar:
