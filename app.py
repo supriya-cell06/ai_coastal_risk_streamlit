@@ -59,6 +59,100 @@ st.markdown("""
     .badge-low  { background:#16a34a; color:white; padding:4px 12px; border-radius:20px; font-weight:600; }
 </style>
 """, unsafe_allow_html=True)
+# ==========================================
+# USER AUTHENTICATION (LOGIN / SIGN UP)
+# ==========================================
+import hashlib
+import sqlite3
+from database.db import DB_PATH
+
+def _hash_pw(pw: str) -> str:
+    return hashlib.sha256(pw.encode()).hexdigest()
+
+def _init_users_table():
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL
+        )
+    """)
+    # Default demo user: user / user123
+    conn.execute(
+        "INSERT OR IGNORE INTO users (username, password_hash) VALUES (?, ?)",
+        ("user", _hash_pw("user123")),
+    )
+    conn.commit()
+    conn.close()
+
+def _verify_user(username: str, password: str) -> bool:
+    conn = sqlite3.connect(DB_PATH)
+    row = conn.execute(
+        "SELECT password_hash FROM users WHERE username = ?", (username.strip(),)
+    ).fetchone()
+    conn.close()
+    return row is not None and row[0] == _hash_pw(password)
+
+def _register_user(username: str, password: str) -> bool:
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        conn.execute(
+            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+            (username.strip(), _hash_pw(password)),
+        )
+        conn.commit()
+        conn.close()
+        return True
+    except sqlite3.IntegrityError:
+        return False
+
+_init_users_table()
+
+if "logged_in_user" not in st.session_state:
+    st.session_state["logged_in_user"] = None
+
+if not st.session_state["logged_in_user"]:
+    col_l, col_m, col_r = st.columns([1, 1.5, 1])
+    with col_m:
+        st.markdown("""
+        <div class="hero-box" style="text-align:center;">
+            <h2 style="color:#38bdf8; margin-bottom:4px;">🌊 AI-Based Coastal Risk Mapping</h2>
+            <p style="color:#cbd5e1; margin-bottom:0;">Please log in or create an account to continue</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        tab_login, tab_signup = st.tabs(["🔐 Login", "📝 Sign Up"])
+
+        with tab_login:
+            with st.form("user_login_form"):
+                u_name = st.text_input("Username", placeholder="Enter username")
+                u_pass = st.text_input("Password", type="password", placeholder="Enter password")
+                login_btn = st.form_submit_button("Login", use_container_width=True)
+            if login_btn:
+                if _verify_user(u_name, u_pass):
+                    st.session_state["logged_in_user"] = u_name.strip()
+                    st.rerun()
+                else:
+                    st.error("Invalid username or password.")
+            st.caption("Demo account — Username: `user` | Password: `user123`")
+
+        with tab_signup:
+            with st.form("user_signup_form"):
+                new_u = st.text_input("Choose a Username")
+                new_p = st.text_input("Choose a Password", type="password")
+                confirm_p = st.text_input("Confirm Password", type="password")
+                signup_btn = st.form_submit_button("Create Account", use_container_width=True)
+            if signup_btn:
+                if not new_u.strip() or len(new_p) < 4:
+                    st.error("Username is required and password must be at least 4 characters.")
+                elif new_p != confirm_p:
+                    st.error("Passwords do not match.")
+                elif _register_user(new_u, new_p):
+                    st.success("Account created! Switch to the **Login** tab to sign in.")
+                else:
+                    st.error("That username is already taken.")
+    st.stop()
 
 # Sidebar Navigation
 with st.sidebar:
