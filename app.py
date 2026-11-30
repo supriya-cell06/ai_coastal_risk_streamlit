@@ -62,12 +62,79 @@ st.markdown("""
 # ==========================================
 # USER AUTHENTICATION (LOGIN / SIGN UP)
 # ==========================================
+import base64
 import hashlib
+import json
 import sqlite3
+import urllib.request
 from database.db import DB_PATH
+
+GITHUB_REPO = "supriya-cell06/ai_coastal_risk_streamlit"
+DATA_BRANCH = "data"
+
 
 def _hash_pw(pw: str) -> str:
     return hashlib.sha256(pw.encode()).hexdigest()
+
+
+def _gh_request(endpoint: str, method: str = "GET", payload: dict = None):
+    token = st.secrets.get("GITHUB_TOKEN", "")
+    if not token:
+        return None
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/{endpoint}"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "streamlit-coastal-app",
+    }
+    data = json.dumps(payload).encode("utf-8") if payload else None
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+
+
+def _load_users_from_github() -> dict:
+    res = _gh_request(f"contents/users.json?ref={DATA_BRANCH}")
+    if res and "content" in res:
+        raw = base64.b64decode(res["content"]).decode("utf-8")
+        return json.loads(raw)
+    return {}
+
+
+def _save_user_to_github(username: str, pw_hash: str):
+    token = st.secrets.get("GITHUB_TOKEN", "")
+    if not token:
+        return
+    branch_info = _gh_request(f"git/ref/heads/{DATA_BRANCH}")
+    if not branch_info:
+        main_info = _gh_request("git/ref/heads/main")
+        if main_info and "object" in main_info:
+            _gh_request("git/refs", method="POST", payload={
+                "ref": f"refs/heads/{DATA_BRANCH}",
+                "sha": main_info["object"]["sha"],
+            })
+
+    existing = _gh_request(f"contents/users.json?ref={DATA_BRANCH}")
+    users_dict = {}
+    file_sha = None
+    if existing and "content" in existing:
+        users_dict = json.loads(base64.b64decode(existing["content"]).decode("utf-8"))
+        file_sha = existing.get("sha")
+
+    users_dict[username] = pw_hash
+    encoded = base64.b64encode(json.dumps(users_dict, indent=2).encode("utf-8")).decode("utf-8")
+    payload = {
+        "message": f"Register user {username}",
+        "content": encoded,
+        "branch": DATA_BRANCH,
+    }
+    if file_sha:
+        payload["sha"] = file_sha
+    _gh_request("contents/users.json", method="PUT", payload=payload)
+
 
 def _init_users_table():
     conn = sqlite3.connect(DB_PATH)
@@ -78,13 +145,18 @@ def _init_users_table():
             password_hash TEXT NOT NULL
         )
     """)
-    # Default demo user: user / user123
     conn.execute(
         "INSERT OR IGNORE INTO users (username, password_hash) VALUES (?, ?)",
         ("user", _hash_pw("user123")),
     )
+    for uname, pwhash in _load_users_from_github().items():
+        conn.execute(
+            "INSERT OR IGNORE INTO users (username, password_hash) VALUES (?, ?)",
+            (uname, pwhash),
+        )
     conn.commit()
     conn.close()
+
 
 def _verify_user(username: str, password: str) -> bool:
     conn = sqlite3.connect(DB_PATH)
@@ -94,18 +166,23 @@ def _verify_user(username: str, password: str) -> bool:
     conn.close()
     return row is not None and row[0] == _hash_pw(password)
 
+
 def _register_user(username: str, password: str) -> bool:
+    clean_user = username.strip()
+    pw_hash = _hash_pw(password)
     try:
         conn = sqlite3.connect(DB_PATH)
         conn.execute(
             "INSERT INTO users (username, password_hash) VALUES (?, ?)",
-            (username.strip(), _hash_pw(password)),
+            (clean_user, pw_hash),
         )
         conn.commit()
         conn.close()
+        _save_user_to_github(clean_user, pw_hash)
         return True
     except sqlite3.IntegrityError:
         return False
+
 
 _init_users_table()
 
@@ -118,7 +195,7 @@ if not st.session_state["logged_in_user"]:
         st.markdown("""
         <div class="hero-box" style="text-align:center;">
             <h2 style="color:#38bdf8; margin-bottom:4px;">🌊 AI-Based Coastal Risk Mapping</h2>
-            <p style="color:#cbd5e1; margin-bottom:0;">Please log in or create an account to continue</p>
+            <p style="color:#cbd5e1; margin-bottom:0;">Log in with your account or sign up once to get started</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -126,8 +203,8 @@ if not st.session_state["logged_in_user"]:
 
         with tab_login:
             with st.form("user_login_form"):
-                u_name = st.text_input("Username", placeholder="Enter username")
-                u_pass = st.text_input("Password", type="password", placeholder="Enter password")
+                u_name = st.text_input("Username", placeholder="Enter your username")
+                u_pass = st.text_input("Password", type="password", placeholder="Enter your password")
                 login_btn = st.form_submit_button("Login", use_container_width=True)
             if login_btn:
                 if _verify_user(u_name, u_pass):
@@ -149,30 +226,13 @@ if not st.session_state["logged_in_user"]:
                 elif new_p != confirm_p:
                     st.error("Passwords do not match.")
                 elif _register_user(new_u, new_p):
-                    st.success("Account created! Switch to the **Login** tab to sign in.")
+                    st.session_state["logged_in_user"] = new_u.strip()
+                    st.rerun()
                 else:
                     st.error("That username is already taken.")
     st.stop()
+
 current_user = st.session_state["logged_in_user"]
-
-# Sidebar Navigation
-with st.sidebar:
-    st.markdown("## 🌊 Coastal Risk AI")
-    st.caption("GIS & Machine Learning Platform")
-    page = st.radio(
-        "Navigation",
-        [
-            "🏠 Home",
-            "📊 Dashboard",
-            "🗺️ Coastal Risk Map",
-            "🤖 AI Risk Analysis",
-            "📄 Reports",
-        ],
-    )
-    st.divider()
-    st.info("⚠️ **Simulated Demo:** Predictions are generated by a Random Forest model trained on synthetic data for academic demonstration—not official disaster warnings.")
-
-df_locs = get_all_locations()
 
 # ==========================================
 # 1. HOME / LANDING PAGE
