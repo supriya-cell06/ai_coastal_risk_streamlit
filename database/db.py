@@ -129,19 +129,17 @@ def delete_location(loc_id):
     conn.execute("DELETE FROM coastal_locations WHERE id = ?", (loc_id,))
     conn.commit()
     conn.close()
-
-
-def log_prediction(location_name, state, params, risk_level, risk_probability):
+    def log_prediction(location_name, state, params, risk_level, risk_probability, username="user"):
     conn = get_connection()
     conn.execute("""
         INSERT INTO prediction_history (
-            location_name, state, coastal_elevation, distance_from_coastline,
+            username, location_name, state, coastal_elevation, distance_from_coastline,
             rainfall_intensity, sea_level_rise, coastal_erosion_rate,
             population_density, historical_flood_frequency,
             predicted_risk, risk_probability, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
-        location_name, state,
+        username, location_name, state,
         params["coastal_elevation"], params["distance_from_coastline"],
         params["rainfall_intensity"], params["sea_level_rise"],
         params["coastal_erosion_rate"], params["population_density"],
@@ -152,10 +150,46 @@ def log_prediction(location_name, state, params, risk_level, risk_probability):
     conn.close()
 
 
-def get_prediction_history(limit=50):
+def get_prediction_history(limit=50, username=None):
+    conn = get_connection()
+    if username:
+        df = pd.read_sql_query(
+            "SELECT * FROM prediction_history WHERE username = ? ORDER BY id DESC LIMIT ?",
+            conn, params=(username, int(limit))
+        )
+    else:
+        df = pd.read_sql_query(
+            "SELECT * FROM prediction_history ORDER BY id DESC LIMIT ?",
+            conn, params=(int(limit),)
+        )
+    conn.close()
+    return df
+
+
+def log_report(username, location_name, state, risk_level, risk_probability):
+    conn = get_connection()
+    conn.execute("""
+        INSERT INTO report_history (
+            username, location_name, state, risk_level, risk_probability, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?)
+    """, (
+        username, location_name, state, risk_level, risk_probability,
+        datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    ))
+    conn.commit()
+    conn.close()
+
+
+def get_user_reports(username, limit=50):
     conn = get_connection()
     df = pd.read_sql_query(
-        f"SELECT * FROM prediction_history ORDER BY id DESC LIMIT {int(limit)}", conn
+        "SELECT created_at, location_name, state, risk_level, risk_probability "
+        "FROM report_history WHERE username = ? ORDER BY id DESC LIMIT ?",
+        conn, params=(username, int(limit))
     )
     conn.close()
     return df
+
+
+
+    
