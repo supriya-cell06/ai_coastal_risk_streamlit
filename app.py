@@ -484,7 +484,17 @@ elif page == "📄 Reports":
         file_name=f"Coastal_Risk_Report_{r['name'].replace(' ', '_')}.pdf",
         mime="application/pdf",
         use_container_width=True,
+        on_click=log_report,
+        args=(current_user, r["name"], r["state"], res["risk_level"], res["risk_probability"]),
     )
+
+    st.divider()
+    st.subheader(f"📁 {current_user}'s Downloaded Reports")
+    my_reports = get_user_reports(current_user)
+    if my_reports.empty:
+        st.info("You haven't downloaded any reports yet.")
+    else:
+        st.dataframe(my_reports, use_container_width=True)
 
 # ==========================================
 # 6. ADMIN PANEL
