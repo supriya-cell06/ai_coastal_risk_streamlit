@@ -10,7 +10,6 @@ from database.db import (
     init_db, get_all_locations, add_location, delete_location,
     log_prediction, get_prediction_history, log_report, get_user_reports
 )
-)
 from ml.prediction import predict_coastal_risk, load_model
 from ml.train_model import train_and_save_model
 from utils.pdf_report import generate_risk_pdf
