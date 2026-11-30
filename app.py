@@ -233,8 +233,8 @@ if not st.session_state["logged_in_user"]:
     st.stop()
 
 current_user = st.session_state["logged_in_user"]
-
-current_user = st.session_state["logged_in_user"]
+init_db()
+df_locs = get_all_locations()
 
 # ==========================================
 # SIDEBAR NAVIGATION
