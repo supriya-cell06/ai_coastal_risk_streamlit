@@ -234,6 +234,31 @@ if not st.session_state["logged_in_user"]:
 
 current_user = st.session_state["logged_in_user"]
 
+current_user = st.session_state["logged_in_user"]
+
+# ==========================================
+# SIDEBAR NAVIGATION
+# ==========================================
+with st.sidebar:
+    st.markdown("## 🌊 Coastal Risk AI")
+    st.success(f"👤 Logged in as **{current_user}**")
+    if st.button("🚪 Logout", use_container_width=True):
+        st.session_state["logged_in_user"] = None
+        st.rerun()
+    st.divider()
+    page = st.radio(
+        "Navigation",
+        [
+            "🏠 Home",
+            "📊 Dashboard",
+            "🗺️ Coastal Risk Map",
+            "🤖 AI Risk Analysis",
+            "📄 Reports",
+            "ℹ️ About Project",
+        ],
+    )
+
+if page == "🏠 Home":
 # ==========================================
 # 1. HOME / LANDING PAGE
 # ==========================================
