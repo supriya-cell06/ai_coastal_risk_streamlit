@@ -254,7 +254,6 @@ with st.sidebar:
             "🗺️ Coastal Risk Map",
             "🤖 AI Risk Analysis",
             "📄 Reports",
-            "ℹ️ About Project",
         ],
     )
 # ==========================================
