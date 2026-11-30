@@ -19,29 +19,28 @@ SEED_LOCATIONS = [
     ("Nagapattinam Coast", "Tamil Nadu", 10.7672, 79.8449, 2.2, 0.9, 1380, 4.8, 4.1, 2900, 11, "High Risk", 95.1),
     ("Kanyakumari Cape", "Tamil Nadu", 8.0883, 77.5385, 14.5, 3.0, 1100, 2.1, 0.9, 1800, 2, "Low Risk", 86.4),
     # Goa
-    ("Panaji - Miramar", "Goa", 15.4820, 73.8075, 4.8, 0.9, 2950, 3.6, 2.4, 3400, 7, "Medium Risk", 76.5),
-    ("Vasco da Gama Harbour", "Goa", 15.3982, 73.8113, 8.2, 1.8, 2800, 2.9, 1.5, 2900, 4, "Medium Risk", 68.0),
-    ("Palolem South Goa", "Goa", 15.0100, 74.0232, 12.4, 2.8, 2700, 2.2, 0.8, 950, 2, "Low Risk", 84.3),
+    ("Panaji - Miramar", "Goa", 15.4820, 73.8075, 5.2, 1.1, 2950, 3.5, 2.1, 2600, 5, "Medium Risk", 71.5),
+    ("Calangute Shoreline", "Goa", 15.5494, 73.7535, 6.8, 1.5, 2880, 3.1, 1.9, 2200, 4, "Medium Risk", 68.9),
+    ("Canacona South Coast", "Goa", 14.9965, 74.0225, 13.2, 2.8, 2750, 2.3, 0.8, 950, 2, "Low Risk", 84.7),
     # Maharashtra
-    ("Mumbai - Colaba & Worli", "Maharashtra", 18.9067, 72.8147, 2.8, 0.4, 2450, 4.9, 3.6, 11800, 13, "High Risk", 96.4),
-    ("Ratnagiri Coast", "Maharashtra", 16.9902, 73.3120, 9.5, 2.0, 3300, 2.8, 1.6, 1600, 5, "Medium Risk", 71.0),
-    ("Alibaug Shoreline", "Maharashtra", 18.6414, 72.8722, 5.0, 1.1, 2250, 3.7, 2.6, 2400, 7, "Medium Risk", 77.9),
+    ("Mumbai - Worli Seaface", "Maharashtra", 19.0096, 72.8156, 2.8, 0.4, 2450, 4.7, 3.3, 14500, 13, "High Risk", 96.4),
+    ("Ratnagiri Coast", "Maharashtra", 16.9902, 73.3120, 7.5, 1.6, 3300, 3.2, 2.0, 1900, 5, "Medium Risk", 73.1),
+    ("Alibaug Beach", "Maharashtra", 18.6414, 72.8722, 4.6, 0.9, 2350, 3.9, 2.8, 2400, 7, "High Risk", 82.6),
     # Andhra Pradesh
-    ("Visakhapatnam Coast", "Andhra Pradesh", 17.6868, 83.2185, 6.2, 1.0, 1150, 3.9, 3.1, 5600, 8, "High Risk", 84.7),
-    ("Kakinada Bay", "Andhra Pradesh", 16.9891, 82.2475, 2.5, 0.8, 1200, 4.4, 3.9, 3900, 10, "High Risk", 91.0),
-    ("Machilipatnam Coast", "Andhra Pradesh", 16.1875, 81.1389, 3.0, 1.2, 1120, 4.1, 3.2, 2600, 9, "High Risk", 87.3),
+    ("Visakhapatnam Coast", "Andhra Pradesh", 17.6868, 83.2185, 6.2, 1.2, 1200, 3.6, 2.6, 5200, 7, "Medium Risk", 76.0),
+    ("Kakinada Bay", "Andhra Pradesh", 16.9891, 82.2475, 2.5, 0.7, 1150, 4.4, 3.9, 3100, 10, "High Risk", 90.8),
+    ("Bheemunipatnam", "Andhra Pradesh", 17.8902, 83.4525, 12.8, 2.6, 1100, 2.4, 1.0, 1400, 3, "Low Risk", 82.3),
 ]
 
 
 def get_connection():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+    return sqlite3.connect(DB_PATH)
 
 
 def init_db():
     conn = get_connection()
     cur = conn.cursor()
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS coastal_locations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -61,9 +60,11 @@ def init_db():
             updated_at TEXT NOT NULL
         )
     """)
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS prediction_history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT DEFAULT 'user',
             location_name TEXT NOT NULL,
             state TEXT NOT NULL,
             coastal_elevation REAL,
@@ -74,6 +75,23 @@ def init_db():
             population_density REAL,
             historical_flood_frequency INTEGER,
             predicted_risk TEXT NOT NULL,
+            risk_probability REAL NOT NULL,
+            created_at TEXT NOT NULL
+        )
+    """)
+
+    try:
+        cur.execute("ALTER TABLE prediction_history ADD COLUMN username TEXT DEFAULT 'user'")
+    except sqlite3.OperationalError:
+        pass
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS report_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL,
+            location_name TEXT NOT NULL,
+            state TEXT NOT NULL,
+            risk_level TEXT NOT NULL,
             risk_probability REAL NOT NULL,
             created_at TEXT NOT NULL
         )
@@ -91,21 +109,22 @@ def init_db():
                     risk_level, risk_probability, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (*loc, now))
+
     conn.commit()
     conn.close()
 
 
 def get_all_locations():
     conn = get_connection()
-    df = pd.read_sql_query("SELECT * FROM coastal_locations ORDER BY state, name", conn)
+    df = pd.read_sql_query("SELECT * FROM coastal_locations ORDER BY id ASC", conn)
     conn.close()
     return df
 
 
 def add_location(data):
     conn = get_connection()
-    cur = conn.cursor()
-    cur.execute("""
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    conn.execute("""
         INSERT INTO coastal_locations (
             name, state, latitude, longitude, coastal_elevation,
             distance_from_coastline, rainfall_intensity, sea_level_rise,
@@ -118,7 +137,7 @@ def add_location(data):
         data["rainfall_intensity"], data["sea_level_rise"],
         data["coastal_erosion_rate"], data["population_density"],
         data["historical_flood_frequency"], data["risk_level"],
-        data["risk_probability"], datetime.now().strftime("%Y-%m-%d %H:%M")
+        data["risk_probability"], now
     ))
     conn.commit()
     conn.close()
@@ -126,10 +145,12 @@ def add_location(data):
 
 def delete_location(loc_id):
     conn = get_connection()
-    conn.execute("DELETE FROM coastal_locations WHERE id = ?", (loc_id,))
+    conn.execute("DELETE FROM coastal_locations WHERE id = ?", (int(loc_id),))
     conn.commit()
     conn.close()
-    def log_prediction(location_name, state, params, risk_level, risk_probability, username="user"):
+
+
+def log_prediction(location_name, state, params, risk_level, risk_probability, username="user"):
     conn = get_connection()
     conn.execute("""
         INSERT INTO prediction_history (
@@ -189,7 +210,3 @@ def get_user_reports(username, limit=50):
     )
     conn.close()
     return df
-
-
-
-    
