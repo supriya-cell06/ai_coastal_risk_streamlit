@@ -274,7 +274,7 @@ elif page == "📊 Dashboard":
         st.plotly_chart(fig_scatter, use_container_width=True)
 
     st.subheader("🕒 Recent AI Prediction Activity")
-    hist = get_prediction_history(10)
+    hist = get_prediction_history(10, username=current_user)
     if hist.empty:
         st.info("No custom predictions logged yet. Run an analysis in the **AI Risk Analysis** page.")
     else:
@@ -408,7 +408,7 @@ elif page == "🤖 AI Risk Analysis":
             "historical_flood_frequency": flood,
         }
         res = predict_coastal_risk(params)
-        log_prediction(loc_name, state, params, res["risk_level"], res["risk_probability"])
+       log_prediction(loc_name, state, params, res["risk_level"], res["risk_probability"], username=current_user)
 
         # Save in session state for PDF report download
         st.session_state["last_prediction"] = {
