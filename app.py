@@ -378,15 +378,139 @@ if not st.session_state["logged_in_user"]:
     col_l, col_m, col_r = st.columns([1, 1.4, 1])
     with col_m:
         st.markdown("""
-        <div class="hero-box" style="text-align:center; padding: 30px 24px;">
-            <div style="display:inline-block; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; font-size:0.75rem; font-weight:700; letter-spacing:0.08em; padding:4px 12px; border-radius:999px; margin-bottom:12px;">
-                GIS &bull; MACHINE LEARNING &bull; DECISION SUPPORT
-            </div>
-            <h1 style="color:#f8fafc; font-size:1.85rem; margin:0 0 8px 0;">🌊 AI-Based Coastal Risk Mapping</h1>
-            <p style="color:#94a3b8; font-size:0.95rem; margin:0;">
-                Sign in to access Indian coastline vulnerability analytics, interactive GIS maps, and personalized AI risk reports.
-            </p>
-        </div>
+<style>
+[data-testid="stMainBlockContainer"], .block-container {
+    position: relative;
+    z-index: 2;
+}
+/* 1. Incoming Wave Splash Intro (Plays before login appears) */
+#wave-intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: radial-gradient(circle at 50% 40%, #0c2744 0%, #040b16 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    animation: introFadeOut 0.85s cubic-bezier(0.4, 0, 0.2, 1) 2.1s forwards;
+}
+.intro-wave-surge {
+    position: absolute;
+    bottom: -10%;
+    left: 0;
+    width: 200%;
+    height: 55%;
+    background: linear-gradient(180deg, rgba(14, 165, 233, 0.35) 0%, rgba(2, 132, 199, 0.85) 100%);
+    border-radius: 42% 48% 0 0;
+    animation: surgeWave 2.4s ease-in-out forwards;
+}
+.intro-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    animation: introPop 0.7s ease-out forwards;
+}
+.intro-bar-wrap {
+    width: 220px;
+    height: 4px;
+    background: rgba(56, 189, 248, 0.2);
+    border-radius: 999px;
+    margin: 16px auto 0 auto;
+    overflow: hidden;
+}
+.intro-bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #0284c7, #38bdf8, #67e8f9);
+    animation: loadProgress 1.9s ease-in-out forwards;
+}
+@keyframes surgeWave {
+    0% { transform: translateX(0) translateY(60%); }
+    50% { transform: translateX(-25%) translateY(-10%); }
+    100% { transform: translateX(-50%) translateY(85%); }
+}
+@keyframes introPop {
+    0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes loadProgress {
+    0% { width: 0%; }
+    100% { width: 100%; }
+}
+@keyframes introFadeOut {
+    0% { opacity: 1; visibility: visible; }
+    100% { opacity: 0; visibility: hidden; }
+}
+/* 2. Continuous Rolling Ocean Waves Behind Login */
+#ocean-bg-waves {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 42vh;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.wave-layer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    background-repeat: repeat-x;
+    background-position: 0 bottom;
+    transform-origin: center bottom;
+}
+.wave-back {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%230284c7' fill-opacity='0.22' d='M0,192L60,186.7C120,181,240,171,360,181.3C480,192,600,224,720,218.7C840,213,960,171,1080,154.7C1200,139,1320,149,1380,154.7L1440,160L1440,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+    background-size: 50% 100%;
+    animation: waveFlowLeft 16s linear infinite;
+}
+.wave-mid {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%2306b6d4' fill-opacity='0.26' d='M0,224L80,213.3C160,203,320,181,480,192C640,203,800,245,960,250.7C1120,256,1280,224,1360,208L1440,192L1440,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+    background-size: 50% 90%;
+    animation: waveFlowRight 11s linear infinite;
+}
+.wave-front {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%2338bdf8' fill-opacity='0.32' d='M0,256L60,245.3C120,235,240,213,360,218.7C480,224,600,256,720,261.3C840,267,960,245,1080,229.3C1200,213,1320,203,1380,197.3L1440,192L1440,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+    background-size: 50% 80%;
+    animation: waveFlowLeft 7.5s linear infinite;
+}
+@keyframes waveFlowLeft {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+@keyframes waveFlowRight {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+}
+</style>
+<div id="wave-intro-overlay">
+    <div class="intro-wave-surge"></div>
+    <div class="intro-content">
+        <div style="font-size:3.2rem; margin-bottom:8px;">🌊</div>
+        <div style="color:#38bdf8; font-size:0.8rem; font-weight:700; letter-spacing:0.18em; text-transform:uppercase;">Coastal Intelligence System</div>
+        <h1 style="color:#f8fafc; font-size:2.1rem; margin:6px 0 0 0;">AI-Based Coastal Risk Mapping</h1>
+        <div class="intro-bar-wrap"><div class="intro-bar-fill"></div></div>
+    </div>
+</div>
+<div id="ocean-bg-waves">
+    <div class="wave-layer wave-back"></div>
+    <div class="wave-layer wave-mid"></div>
+    <div class="wave-layer wave-front"></div>
+</div>
+<div class="hero-box" style="text-align:center; padding: 30px 24px;">
+    <div style="display:inline-block; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; font-size:0.75rem; font-weight:700; letter-spacing:0.08em; padding:4px 12px; border-radius:999px; margin-bottom:12px;">
+        GIS &bull; MACHINE LEARNING &bull; DECISION SUPPORT
+    </div>
+    <h1 style="color:#f8fafc; font-size:1.85rem; margin:0 0 8px 0;">🌊 AI-Based Coastal Risk Mapping</h1>
+    <p style="color:#94a3b8; font-size:0.95rem; margin:0;">
+        Sign in to access Indian coastline vulnerability analytics, interactive GIS maps, and personalized AI risk reports.
+    </p>
+</div>
         """, unsafe_allow_html=True)
 
         tab_login, tab_signup = st.tabs(["🔐 Login", "📝 Sign Up"])
