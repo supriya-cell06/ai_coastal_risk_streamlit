@@ -379,19 +379,25 @@ if "logged_in_user" not in st.session_state:
     st.session_state["logged_in_user"] = None
 
 if not st.session_state["logged_in_user"]:
-    col_l, col_m, col_r = st.columns([1, 1.4, 1])
+    col_l, col_m, col_r = st.columns([0.7, 2.6, 0.7])
     with col_m:
         st.markdown("""
 <style>
-/* Fix top clipping so the full header & login card fit cleanly on screen */
+/* 1. Hide empty sidebar & Streamlit toolbar on the login screen so form is dead-center */
+[data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid="stToolbar"] {
+    display: none !important;
+}
+
+/* 2. Fit the entire login view cleanly in one screen without bottom clipping */
 [data-testid="stMainBlockContainer"], .block-container {
-    padding-top: 2rem !important;
-    padding-bottom: 1.5rem !important;
+    padding-top: 1.4rem !important;
+    padding-bottom: 1rem !important;
+    max-width: 1100px !important;
     position: relative;
     z-index: 2;
 }
 
-/* Subtle Geospatial Coordinate Grid */
+/* 3. Subtle Geospatial Coordinate Grid */
 [data-testid="stAppViewContainer"]::before {
     content: "";
     position: fixed;
@@ -404,13 +410,13 @@ if not st.session_state["logged_in_user"]:
     z-index: 0;
 }
 
-/* Realistic Thin Bathymetric Wave Contours (Sonar / Elevation Isolines) */
+/* 4. Smooth Bathymetric Wave Contours */
 #bathymetry-contours {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 46vh;
+    height: 38vh;
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
@@ -427,12 +433,12 @@ if not st.session_state["logged_in_user"]:
     background-position: 0 bottom;
 }
 .contour-1 {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-opacity='0.22' stroke-width='1.5' d='M0,180 C240,120 480,240 720,180 C960,120 1200,240 1440,180'/%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-opacity='0.14' stroke-width='1' d='M0,205 C240,145 480,265 720,205 C960,145 1200,265 1440,205'/%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-opacity='0.08' stroke-width='1' d='M0,230 C240,170 480,290 720,230 C960,170 1200,290 1440,230'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-opacity='0.22' stroke-width='1.5' d='M0,180 C240,120 480,240 720,180 C960,120 1200,240 1440,180'/%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-opacity='0.12' stroke-width='1' d='M0,210 C240,150 480,270 720,210 C960,150 1200,270 1440,210'/%3E%3C/svg%3E");
     background-size: 50% 100%;
     animation: driftLeft 22s linear infinite;
 }
 .contour-2 {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='none' stroke='%2322d3ee' stroke-opacity='0.28' stroke-width='1.6' d='M0,220 C360,280 540,140 720,220 C900,300 1080,160 1440,220'/%3E%3Cpath fill='none' stroke='%2322d3ee' stroke-opacity='0.14' stroke-width='1' d='M0,245 C360,305 540,165 720,245 C900,325 1080,185 1440,245'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='none' stroke='%2322d3ee' stroke-opacity='0.28' stroke-width='1.6' d='M0,220 C360,280 540,140 720,220 C900,300 1080,160 1440,220'/%3E%3C/svg%3E");
     background-size: 50% 100%;
     animation: driftRight 16s linear infinite;
 }
@@ -445,7 +451,7 @@ if not st.session_state["logged_in_user"]:
     100% { transform: translateX(0); }
 }
 
-/* Polished Segmented Tabs for Login / Sign Up */
+/* 5. Prevent Tab & Form Wrapping + Compact Form Height */
 .stTabs [data-baseweb="tab-list"] {
     background: rgba(8, 18, 34, 0.85) !important;
     border: 1px solid rgba(56, 189, 248, 0.2) !important;
@@ -455,8 +461,12 @@ if not st.session_state["logged_in_user"]:
 .stTabs [data-baseweb="tab"] {
     flex: 1 !important;
     justify-content: center !important;
+    white-space: nowrap !important;
     border-radius: 8px !important;
-    padding: 8px 16px !important;
+    padding: 8px 18px !important;
+}
+[data-testid="stForm"] {
+    padding: 18px 22px !important;
 }
 </style>
 
@@ -465,19 +475,19 @@ if not st.session_state["logged_in_user"]:
     <div class="contour-line contour-2"></div>
 </div>
 
-<div class="hero-box" style="text-align:center; padding: 22px 24px; margin-bottom: 16px;">
-    <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); color:#38bdf8; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; padding:4px 12px; border-radius:999px; margin-bottom:10px;">
+<div class="hero-box" style="text-align:center; padding: 20px 24px; margin-bottom: 14px;">
+    <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); color:#38bdf8; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; padding:4px 14px; border-radius:999px; margin-bottom:10px; white-space:nowrap;">
         <span style="width:6px; height:6px; border-radius:50%; background:#38bdf8; display:inline-block;"></span>
         SATELLITE GIS &bull; ML VULNERABILITY ENGINE
     </div>
-    <h1 style="color:#f8fafc; font-size:1.7rem; margin:0 0 6px 0; line-height:1.25;">🌊 AI-Based Coastal Risk Mapping</h1>
-    <p style="color:#94a3b8; font-size:0.9rem; margin:0; line-height:1.45;">
+    <h1 style="color:#f8fafc; font-size:1.7rem; margin:0 0 6px 0; line-height:1.2; white-space:nowrap;">🌊 AI-Based Coastal Risk Mapping</h1>
+    <p style="color:#94a3b8; font-size:0.88rem; margin:0; line-height:1.4;">
         Sign in to access Indian coastline vulnerability analytics, interactive GIS maps, and personalized AI risk reports.
     </p>
 </div>
         """, unsafe_allow_html=True)
 
-        tab_login, tab_signup = st.tabs(["🔐 Login", "📝 Sign Up"])
+        tab_login, tab_signup = st.tabs(["🔒 Login", "📝 Sign Up"])
 
         with tab_login:
             with st.form("user_login_form"):
