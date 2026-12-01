@@ -379,115 +379,185 @@ if "logged_in_user" not in st.session_state:
     st.session_state["logged_in_user"] = None
 
 if not st.session_state["logged_in_user"]:
-    col_l, col_m, col_r = st.columns([0.7, 2.6, 0.7])
-    with col_m:
-        st.markdown("""
+    st.markdown("""
 <style>
-/* 1. Hide empty sidebar & Streamlit toolbar on the login screen so form is dead-center */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+/* 1. Hide empty left sidebar & toolbar on login so everything is dead-center */
 [data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid="stToolbar"] {
     display: none !important;
 }
 
-/* 2. Fit the entire login view cleanly in one screen without bottom clipping */
+/* 2. Fit the entire login screen cleanly without top/bottom clipping */
 [data-testid="stMainBlockContainer"], .block-container {
-    padding-top: 1.4rem !important;
+    padding-top: 1.5rem !important;
     padding-bottom: 1rem !important;
-    max-width: 1100px !important;
+    max-width: 1150px !important;
     position: relative;
     z-index: 2;
 }
 
-/* 3. Subtle Geospatial Coordinate Grid */
+/* 3. Persistent Tactical Radar Grid & Radial Glow behind Login */
+[data-testid="stAppViewContainer"] {
+    background: radial-gradient(circle at 50% 42%, #0b253d 0%, #050d1a 55%, #02060d 100%) !important;
+}
 [data-testid="stAppViewContainer"]::before {
     content: "";
     position: fixed;
     inset: 0;
-    background-image: 
-        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
-    background-size: 48px 48px;
+    background-image:
+        linear-gradient(rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+    background-size: 46px 46px;
     pointer-events: none;
     z-index: 0;
 }
 
-/* 4. Smooth Bathymetric Wave Contours */
-#bathymetry-contours {
+/* 4. Cinematic HUD Boot-Up Overlay (Plays on load, then fades out smoothly) */
+#hud-boot-overlay {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 38vh;
-    z-index: 0;
+    inset: 0;
+    z-index: 999999;
+    background: radial-gradient(circle at 50% 48%, #0a2540 0%, #030812 65%, #010409 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
     pointer-events: none;
-    mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 20%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 20%, transparent 100%);
+    animation: hudFadeOut 0.85s cubic-bezier(0.4, 0, 0.2, 1) 3.1s forwards;
 }
-.contour-line {
+
+/* Grid & Floating Particles inside Intro */
+.hud-grid-bg {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 200%;
-    height: 100%;
-    background-repeat: repeat-x;
-    background-position: 0 bottom;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+    background-size: 44px 44px;
+    opacity: 0;
+    animation: gridReveal 0.8s ease-out 0.35s forwards;
 }
-.contour-1 {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-opacity='0.22' stroke-width='1.5' d='M0,180 C240,120 480,240 720,180 C960,120 1200,240 1440,180'/%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-opacity='0.12' stroke-width='1' d='M0,210 C240,150 480,270 720,210 C960,150 1200,270 1440,210'/%3E%3C/svg%3E");
-    background-size: 50% 100%;
-    animation: driftLeft 22s linear infinite;
-}
-.contour-2 {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='none' stroke='%2322d3ee' stroke-opacity='0.28' stroke-width='1.6' d='M0,220 C360,280 540,140 720,220 C900,300 1080,160 1440,220'/%3E%3C/svg%3E");
-    background-size: 50% 100%;
-    animation: driftRight 16s linear infinite;
-}
-@keyframes driftLeft {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-}
-@keyframes driftRight {
-    0% { transform: translateX(-50%); }
-    100% { transform: translateX(0); }
+.hud-particles {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(1.5px 1.5px at 18% 28%, rgba(125, 211, 252, 0.75) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 22%, rgba(56, 189, 248, 0.8) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 32% 74%, rgba(125, 211, 252, 0.65) 50%, transparent 100%),
+        radial-gradient(2px 2px at 84% 68%, rgba(34, 211, 238, 0.75) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 62% 38%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 24% 52%, rgba(56, 189, 248, 0.65) 50%, transparent 100%);
+    opacity: 0;
+    animation: gridReveal 1s ease-out 0.5s forwards;
 }
 
-/* 5. Prevent Tab & Form Wrapping + Compact Form Height */
-.stTabs [data-baseweb="tab-list"] {
-    background: rgba(8, 18, 34, 0.85) !important;
-    border: 1px solid rgba(56, 189, 248, 0.2) !important;
-    border-radius: 12px !important;
-    padding: 4px !important;
+/* Horizontal Laser Scan Line (Frame 00:00 effect) */
+.hud-laser-line {
+    position: absolute;
+    top: 46%;
+    left: 8%;
+    right: 8%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, #0284c7 20%, #38bdf8 50%, #0284c7 80%, transparent 100%);
+    box-shadow: 0 0 18px #38bdf8, 0 0 36px rgba(56, 189, 248, 0.8);
+    transform: scaleX(0);
+    animation: laserSlice 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
 }
-.stTabs [data-baseweb="tab"] {
-    flex: 1 !important;
-    justify-content: center !important;
-    white-space: nowrap !important;
-    border-radius: 8px !important;
-    padding: 8px 18px !important;
+
+/* 4 Corner HUD Brackets */
+.hud-bracket {
+    position: fixed;
+    width: 28px;
+    height: 28px;
+    border-color: rgba(56, 189, 248, 0.65);
+    border-style: solid;
+    z-index: 3;
+    pointer-events: none;
 }
-[data-testid="stForm"] {
-    padding: 18px 22px !important;
+.hud-tl { top: 22px; left: 22px; border-width: 2px 0 0 2px; }
+.hud-tr { top: 22px; right: 22px; border-width: 2px 2px 0 0; }
+.hud-bl { bottom: 22px; left: 22px; border-width: 0 0 2px 2px; }
+.hud-br { bottom: 22px; right: 22px; border-width: 0 2px 2px 0; }
+
+/* Telemetry Corner Labels */
+.hud-telemetry-tl {
+    position: absolute;
+    top: 32px;
+    left: 60px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    color: #38bdf8;
+    opacity: 0;
+    animation: gridReveal 0.6s ease-out 0.65s forwards;
 }
-</style>
+.hud-telemetry-br {
+    position: absolute;
+    bottom: 32px;
+    right: 60px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    color: #38bdf8;
+    opacity: 0;
+    animation: gridReveal 0.6s ease-out 0.85s forwards;
+}
 
-<div id="bathymetry-contours">
-    <div class="contour-line contour-1"></div>
-    <div class="contour-line contour-2"></div>
-</div>
+/* Glowing Radar Reactor Ring + Emblem */
+.hud-core-wrap {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 26px;
+}
+.hud-core-glow {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(2, 132, 199, 0.12) 55%, transparent 75%);
+    box-shadow: 0 0 45px rgba(56, 189, 248, 0.45);
+    opacity: 0;
+    animation: corePulse 1.4s ease-out 0.7s forwards;
+}
+.hud-ring-svg {
+    width: 156px;
+    height: 156px;
+    transform: rotate(-90deg);
+}
+.hud-ring-circle {
+    fill: none;
+    stroke: #38bdf8;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 440;
+    stroke-dashoffset: 440;
+    filter: drop-shadow(0 0 10px #38bdf8);
+    animation: drawRing 1.15s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
+}
+.hud-emblem {
+    position: absolute;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: #e0f2fe;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.95);
+    opacity: 0;
+    animation: corePulse 0.7s ease-out 0.9s forwards;
+}
 
-<div class="hero-box" style="text-align:center; padding: 20px 24px; margin-bottom: 14px;">
-    <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); color:#38bdf8; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; padding:4px 14px; border-radius:999px; margin-bottom:10px; white-space:nowrap;">
-        <span style="width:6px; height:6px; border-radius:50%; background:#38bdf8; display:inline-block;"></span>
-        SATELLITE GIS &bull; ML VULNERABILITY ENGINE
-    </div>
-    <h1 style="color:#f8fafc; font-size:1.7rem; margin:0 0 6px 0; line-height:1.2; white-space:nowrap;">🌊 AI-Based Coastal Risk Mapping</h1>
-    <p style="color:#94a3b8; font-size:0.88rem; margin:0; line-height:1.4;">
-        Sign in to access Indian coastline vulnerability analytics, interactive GIS maps, and personalized AI risk reports.
-    </p>
-</div>
-        """, unsafe_allow_html=True)
-
-        tab_login, tab_signup = st.tabs(["🔒 Login", "📝 Sign Up"])
+/* Wide-Spaced Futuristic Title Reveal (VELTRON AI style) */
+.hud-title-reveal {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.35rem;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    color: #f8fafc;
+    text-
 
         with tab_login:
             with st.form("user_login_form"):
