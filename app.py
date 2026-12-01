@@ -681,19 +681,19 @@ elif page == "🤖 AI Risk Analysis":
         res = predict_coastal_risk(params)
         log_prediction(loc_name, state, params, res["risk_level"], res["risk_probability"], username=current_user)
         color_map = {
-    "High Risk": ("#ef4444", "rgba(239, 68, 68, 0.16)", "🚨"),
-    "Medium Risk": ("#f59e0b", "rgba(245, 158, 11, 0.16)", "⚠️"),
-    "Low Risk": ("#10b981", "rgba(16, 185, 129, 0.16)", "✅"),
-}
-border_col, bg_col, icon = color_map.get(risk_level, ("#38bdf8", "rgba(56, 189, 248, 0.16)", "🌊"))
+            "High Risk": ("#ef4444", "rgba(239, 68, 68, 0.16)", "🚨"),
+            "Medium Risk": ("#f59e0b", "rgba(245, 158, 11, 0.16)", "⚠️"),
+            "Low Risk": ("#10b981", "rgba(16, 185, 129, 0.16)", "✅"),
+        }
+        border_col, bg_col, icon = color_map.get(res["risk_level"], ("#38bdf8", "rgba(56, 189, 248, 0.16)", "🌊"))
 
-st.markdown(f"""
-<div style="background:{bg_col}; border:1px solid {border_col}; border-left:6px solid {border_col}; border-radius:14px; padding:20px 24px; margin:14px 0;">
-    <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#cbd5e1; font-weight:600;">AI Vulnerability Assessment</div>
-    <div style="font-size:1.75rem; font-weight:700; color:#ffffff; margin:4px 0;">{icon} {risk_level} &mdash; {risk_probability:.1f}% Probability</div>
-    <div style="font-size:0.9rem; color:#e2e8f0;">Evaluated across 7 hydro-meteorological and coastal geomorphology parameters.</div>
-</div>
-""", unsafe_allow_html=True)
+        st.markdown(f"""
+        <div style="background:{bg_col}; border:1px solid {border_col}; border-left:6px solid {border_col}; border-radius:14px; padding:20px 24px; margin:14px 0;">
+            <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#cbd5e1; font-weight:600;">AI Vulnerability Assessment</div>
+            <div style="font-size:1.75rem; font-weight:700; color:#ffffff; margin:4px 0;">{icon} {res["risk_level"]} &mdash; {res["risk_probability"]:.1f}% Probability</div>
+            <div style="font-size:0.9rem; color:#e2e8f0;">Evaluated across 7 hydro-meteorological and coastal geomorphology parameters.</div>
+        </div>
+        """, unsafe_allow_html=True)
 
         # Save in session state for PDF report download
         st.session_state["last_prediction"] = {
