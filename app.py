@@ -59,6 +59,7 @@ st.markdown("""
     .badge-low  { background:#16a34a; color:white; padding:4px 12px; border-radius:20px; font-weight:600; }
 </style>
 """, unsafe_allow_html=True)
+
 # ==========================================
 # GLOBAL GLASSMORPHIC UI / UX THEME
 # ==========================================
@@ -80,6 +81,7 @@ st.markdown("""
 #MainMenu, footer {
     visibility: hidden;
 }
+
 /* Hide default multipage navigation (app / Admin Panel) */
 [data-testid="stSidebarNav"] {
     display: none !important;
@@ -97,22 +99,55 @@ h1, h2, h3 {
     backdrop-filter: blur(16px);
 }
 
-/* Sleek Pill Navigation in Sidebar */
-[data-testid="stSidebar"] [data-testid="stRadio"] > div {
-    gap: 6px;
+/* Sleek Full-Width Sidebar Navigation */
+[data-testid="stSidebar"] [data-testid="stRadio"] > label {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 0 6px 4px !important;
+    color: #64748b !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label {
-    background: rgba(15, 23, 42, 0.55);
-    border: 1px solid rgba(56, 189, 248, 0.12);
-    border-radius: 10px;
-    padding: 10px 14px;
-    transition: all 0.2s ease;
-    cursor: pointer;
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-    background: rgba(56, 189, 248, 0.14);
-    border-color: rgba(56, 189, 248, 0.45);
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label {
+    width: 100% !important;
+    background: rgba(15, 23, 42, 0.55) !important;
+    border: 1px solid rgba(56, 189, 248, 0.14) !important;
+    border-radius: 12px !important;
+    padding: 11px 16px !important;
+    margin: 0 !important;
+    transition: all 0.2s ease !important;
+    cursor: pointer !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label > div:first-child {
+    display: none !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label:hover {
+    background: rgba(56, 189, 248, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
     transform: translateX(3px);
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.35), rgba(14, 165, 233, 0.2)) !important;
+    border: 1px solid #38bdf8 !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25) !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) p {
+    color: #ffffff !important;
+    font-weight: 600 !important;
 }
 
 /* Hero Banner & Glass Cards */
@@ -248,6 +283,7 @@ h1, h2, h3 {
 }
 </style>
 """, unsafe_allow_html=True)
+
 # ==========================================
 # USER AUTHENTICATION (LOGIN / SIGN UP)
 # ==========================================
@@ -397,7 +433,7 @@ if not st.session_state["logged_in_user"]:
     z-index: 2;
 }
 
-/* 3. Deep Ocean Background + Subtle Shimmering Water Ripples behind Login */
+/* 3. Deep Ocean Background behind Login */
 [data-testid="stAppViewContainer"] {
     background: radial-gradient(circle at 50% 35%, #0a2a47 0%, #041222 55%, #020813 100%) !important;
 }
@@ -417,7 +453,6 @@ if not st.session_state["logged_in_user"]:
     animation: oceanIntroFade 0.9s cubic-bezier(0.4, 0, 0.2, 1) 3.4s forwards;
 }
 
-/* Sunlit underwater caustic glow */
 .ocean-caustics {
     position: absolute;
     inset: -20%;
@@ -428,7 +463,6 @@ if not st.session_state["logged_in_user"]:
     animation: causticShift 4s ease-in-out infinite alternate;
 }
 
-/* Surging Real Ocean Wave Body */
 .real-wave-surge {
     position: absolute;
     left: -15%;
@@ -453,7 +487,6 @@ if not st.session_state["logged_in_user"]:
     animation: waveCrashIn 3.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Secondary Rolling Swell Layer for Depth */
 .real-wave-swell {
     position: absolute;
     left: -20%;
@@ -473,7 +506,6 @@ if not st.session_state["logged_in_user"]:
     animation: waveSwellIn 3.5s cubic-bezier(0.25, 1, 0.5, 1) 0.18s forwards;
 }
 
-/* Sea-Spray Mist & Rising Water Droplets */
 .sea-spray-particles {
     position: absolute;
     inset: 0;
@@ -488,7 +520,6 @@ if not st.session_state["logged_in_user"]:
     animation: sprayRise 2.4s ease-out 0.55s forwards;
 }
 
-/* Popping-Up Words Container */
 .wave-words-stage {
     position: relative;
     z-index: 10;
@@ -558,6 +589,103 @@ if not st.session_state["logged_in_user"]:
 @keyframes waveCrashIn {
     0% { transform: translateY(100%) rotate(-1.5deg) scaleX(1.06); }
     42% { transform: translateY(12%) rotate(1deg) scaleX(1.02); }
+    68% { transform: translateY(20%) rotate(-0.8deg) scaleX(1.04); }
+    100% { transform: translateY(96%) rotate(0deg) scaleX(1.05); }
+}
+
+@keyframes waveSwellIn {
+    0% { transform: translateY(105%) rotate(1.5deg); }
+    48% { transform: translateY(18%) rotate(-1deg); }
+    100% { transform: translateY(100%) rotate(0deg); }
+}
+
+@keyframes sprayRise {
+    0% { opacity: 0; transform: translateY(35px) scale(0.9); }
+    40% { opacity: 1; transform: translateY(-12px) scale(1.03); }
+    100% { opacity: 0; transform: translateY(-38px) scale(1.08); }
+}
+
+@keyframes wordPopSpring {
+    0% { opacity: 0; transform: scale(0.25) translateY(42px); }
+    70% { opacity: 1; transform: scale(1.08) translateY(-4px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes causticShift {
+    0% { transform: translate(-2%, -2%) scale(1); }
+    100% { transform: translate(2%, 2%) scale(1.06); }
+}
+
+@keyframes oceanIntroFade {
+    0% { opacity: 1; visibility: visible; }
+    100% { opacity: 0; visibility: hidden; }
+}
+
+/* 5. Clean Login Tabs & Compact Form Styling */
+.stTabs [data-baseweb="tab-list"] {
+    background: rgba(8, 18, 34, 0.88) !important;
+    border: 1px solid rgba(56, 189, 248, 0.25) !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+}
+.stTabs [data-baseweb="tab"] {
+    flex: 1 !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    border-radius: 8px !important;
+    padding: 8px 18px !important;
+}
+[data-testid="stForm"] {
+    padding: 18px 22px !important;
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute;">
+    <defs>
+        <filter id="real-water-filter" x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.016 0.042" numOctaves="4" seed="5" result="noise">
+                <animate attributeName="baseFrequency" dur="6s" values="0.016 0.042;0.022 0.055;0.016 0.042" repeatCount="indefinite"/>
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="32" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </defs>
+</svg>
+
+<div id="real-wave-intro">
+    <div class="ocean-caustics"></div>
+    <div class="real-wave-surge"></div>
+    <div class="real-wave-swell"></div>
+    <div class="sea-spray-particles"></div>
+    <div class="wave-words-stage">
+        <div class="pop-pill">🌊 COASTAL VULNERABILITY INTELLIGENCE</div>
+        <h1 class="pop-headline">
+            <span class="pop-word pop-w1">AI-Based</span>
+            <span class="pop-word pop-w2">Coastal Risk</span>
+            <span class="pop-word pop-w3">Mapping</span>
+        </h1>
+        <div class="pop-sub">Satellite GIS &bull; Hydro-Meteorological Modeling &bull; Real-Time Risk Prediction</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+    col_l, col_m, col_r = st.columns([0.8, 2.4, 0.8])
+    with col_m:
+        st.markdown("""
+<div class="hero-box" style="text-align:center; padding: 20px 24px; margin-bottom: 14px;">
+    <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; font-size:0.72rem; font-weight:700; letter-spacing:0.12em; padding:4px 14px; border-radius:999px; margin-bottom:10px; white-space:nowrap;">
+        <span style="width:6px; height:6px; border-radius:50%; background:#38bdf8; display:inline-block;"></span>
+        SATELLITE GIS &bull; ML VULNERABILITY ENGINE
+    </div>
+    <h1 style="color:#f8fafc; font-size:1.72rem; margin:0 0 6px 0; line-height:1.2; white-space:nowrap;">🌊 AI-Based Coastal Risk Mapping</h1>
+    <p style="color:#94a3b8; font-size:0.88rem; margin:0; line-height:1.4;">
+        Sign in to access Indian coastline vulnerability analytics, interactive GIS maps, and personalized AI risk reports.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+        tab_login, tab_signup = st.tabs(["🔒 Login", "📝 Sign Up"])
+
+        with tab_login:
             with st.form("user_login_form"):
                 u_name = st.text_input("Username", placeholder="Enter your username")
                 u_pass = st.text_input("Password", type="password", placeholder="Enter your password")
@@ -622,6 +750,7 @@ with st.sidebar:
             "📄 Reports",
         ],
     )
+
 # ==========================================
 # 1. HOME / LANDING PAGE
 # ==========================================
@@ -1018,4 +1147,3 @@ elif page == "⚙️ Admin Panel":
             st.success(f"Model retrained successfully! New Test Accuracy: {payload['accuracy']}%")
         st.subheader("Prediction History Log")
         st.dataframe(get_prediction_history(50), use_container_width=True)
-
