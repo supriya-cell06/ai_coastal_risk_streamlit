@@ -441,6 +441,20 @@ with st.sidebar:
         </div>
     </div>
     """, unsafe_allow_html=True)
+    if st.button("🚪 Logout", use_container_width=True):
+        st.session_state["logged_in_user"] = None
+        st.rerun()
+    st.divider()
+    page = st.radio(
+        "Navigation",
+        [
+            "🏠 Home",
+            "📊 Dashboard",
+            "🗺️ Coastal Risk Map",
+            "🤖 AI Risk Analysis",
+            "📄 Reports",
+        ],
+    )
 # ==========================================
 # 1. HOME / LANDING PAGE
 # ==========================================
