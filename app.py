@@ -430,22 +430,17 @@ df_locs = get_all_locations()
 # SIDEBAR NAVIGATION
 # ==========================================
 with st.sidebar:
-    st.markdown("## 🌊 Coastal Risk AI")
-    st.success(f"👤 Logged in as **{current_user}**")
-    if st.button("🚪 Logout", use_container_width=True):
-        st.session_state["logged_in_user"] = None
-        st.rerun()
-    st.divider()
-    page = st.radio(
-        "Navigation",
-        [
-            "🏠 Home",
-            "📊 Dashboard",
-            "🗺️ Coastal Risk Map",
-            "🤖 AI Risk Analysis",
-            "📄 Reports",
-        ],
-    )
+   st.markdown(f"""
+    <div style="background: rgba(15, 31, 56, 0.75); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 0.95rem;">
+            {current_user[0].upper()}
+        </div>
+        <div>
+            <div style="color: #f8fafc; font-weight: 600; font-size: 0.92rem; line-height: 1.2;">{current_user}</div>
+            <div style="color: #34d399; font-size: 0.75rem; font-weight: 500;">&#9679; Active Session</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 # ==========================================
 # 1. HOME / LANDING PAGE
 # ==========================================
