@@ -378,7 +378,7 @@ _init_users_table()
 if "logged_in_user" not in st.session_state:
     st.session_state["logged_in_user"] = None
 
-if if not st.session_state["logged_in_user"]:
+if not st.session_state["logged_in_user"]:
     st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=JetBrains+Mono:wght@400;600&display=swap');
@@ -428,7 +428,6 @@ if if not st.session_state["logged_in_user"]:
     animation: hudFadeOut 0.85s cubic-bezier(0.4, 0, 0.2, 1) 3.1s forwards;
 }
 
-/* Grid & Floating Particles inside Intro */
 .hud-grid-bg {
     position: absolute;
     inset: 0;
@@ -453,7 +452,6 @@ if if not st.session_state["logged_in_user"]:
     animation: gridReveal 1s ease-out 0.5s forwards;
 }
 
-/* Horizontal Laser Scan Line (Frame 00:00 effect) */
 .hud-laser-line {
     position: absolute;
     top: 46%;
@@ -466,7 +464,6 @@ if if not st.session_state["logged_in_user"]:
     animation: laserSlice 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
 }
 
-/* 4 Corner HUD Brackets */
 .hud-bracket {
     position: fixed;
     width: 28px;
@@ -481,7 +478,6 @@ if if not st.session_state["logged_in_user"]:
 .hud-bl { bottom: 22px; left: 22px; border-width: 0 0 2px 2px; }
 .hud-br { bottom: 22px; right: 22px; border-width: 0 2px 2px 0; }
 
-/* Telemetry Corner Labels */
 .hud-telemetry-tl {
     position: absolute;
     top: 32px;
@@ -505,7 +501,6 @@ if if not st.session_state["logged_in_user"]:
     animation: gridReveal 0.6s ease-out 0.85s forwards;
 }
 
-/* Glowing Radar Reactor Ring + Emblem */
 .hud-core-wrap {
     position: relative;
     width: 156px;
@@ -550,14 +545,106 @@ if if not st.session_state["logged_in_user"]:
     animation: corePulse 0.7s ease-out 0.9s forwards;
 }
 
-/* Wide-Spaced Futuristic Title Reveal (VELTRON AI style) */
 .hud-title-reveal {
     font-family: 'Orbitron', sans-serif;
     font-size: 2.35rem;
     font-weight: 800;
     letter-spacing: 0.24em;
     color: #f8fafc;
-    text-
+    text-align: center;
+    text-transform: uppercase;
+    text-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+    animation: titleReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 1.25s forwards;
+}
+.hud-title-reveal span {
+    color: #38bdf8;
+    text-shadow: 0 0 26px rgba(56, 189, 248, 0.95);
+}
+
+@keyframes laserSlice {
+    0% { transform: scaleX(0); opacity: 0.4; }
+    65% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0.22; }
+}
+@keyframes gridReveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes drawRing {
+    to { stroke-dashoffset: 0; }
+}
+@keyframes corePulse {
+    0% { opacity: 0; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1); }
+}
+@keyframes titleReveal {
+    0% { opacity: 0; transform: translateY(10px) scale(0.97); letter-spacing: 0.32em; }
+    100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 0.24em; }
+}
+@keyframes hudFadeOut {
+    0% { opacity: 1; visibility: visible; }
+    100% { opacity: 0; visibility: hidden; }
+}
+
+/* 5. Clean Login Tabs & Compact Form Styling */
+.stTabs [data-baseweb="tab-list"] {
+    background: rgba(8, 18, 34, 0.88) !important;
+    border: 1px solid rgba(56, 189, 248, 0.25) !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+}
+.stTabs [data-baseweb="tab"] {
+    flex: 1 !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    border-radius: 8px !important;
+    padding: 8px 18px !important;
+}
+[data-testid="stForm"] {
+    padding: 18px 22px !important;
+}
+</style>
+
+<div class="hud-bracket hud-tl"></div>
+<div class="hud-bracket hud-tr"></div>
+<div class="hud-bracket hud-bl"></div>
+<div class="hud-bracket hud-br"></div>
+
+<div id="hud-boot-overlay">
+    <div class="hud-grid-bg"></div>
+    <div class="hud-particles"></div>
+    <div class="hud-telemetry-tl">&#9679; SATELLITE TELEMETRY ACTIVE</div>
+    <div class="hud-telemetry-br">COASTAL SCAN 100%</div>
+    <div class="hud-laser-line"></div>
+    <div class="hud-core-wrap">
+        <div class="hud-core-glow"></div>
+        <svg class="hud-ring-svg" viewBox="0 0 156 156">
+            <circle class="hud-ring-circle" cx="78" cy="78" r="70"></circle>
+        </svg>
+        <div class="hud-emblem">🌊</div>
+    </div>
+    <div class="hud-title-reveal">COASTAL RISK <span>AI</span></div>
+</div>
+""", unsafe_allow_html=True)
+
+    col_l, col_m, col_r = st.columns([0.8, 2.4, 0.8])
+    with col_m:
+        st.markdown("""
+<div class="hero-box" style="text-align:center; padding: 20px 24px; margin-bottom: 14px;">
+    <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; font-size:0.72rem; font-weight:700; letter-spacing:0.12em; padding:4px 14px; border-radius:999px; margin-bottom:10px; white-space:nowrap;">
+        <span style="width:6px; height:6px; border-radius:50%; background:#38bdf8; display:inline-block;"></span>
+        SATELLITE GIS &bull; ML VULNERABILITY ENGINE
+    </div>
+    <h1 style="color:#f8fafc; font-size:1.72rem; margin:0 0 6px 0; line-height:1.2; white-space:nowrap;">🌊 AI-Based Coastal Risk Mapping</h1>
+    <p style="color:#94a3b8; font-size:0.88rem; margin:0; line-height:1.4;">
+        Sign in to access Indian coastline vulnerability analytics, interactive GIS maps, and personalized AI risk reports.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+        tab_login, tab_signup = st.tabs(["🔒 Login", "📝 Sign Up"])
 
         with tab_login:
             with st.form("user_login_form"):
