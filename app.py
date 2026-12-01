@@ -60,6 +60,191 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 # ==========================================
+# GLOBAL GLASSMORPHIC UI / UX THEME
+# ==========================================
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+/* App Background & Typography */
+[data-testid="stAppViewContainer"] {
+    background: radial-gradient(circle at 15% 15%, #0f2942 0%, #071120 45%, #040914 100%);
+    color: #e2e8f0;
+    font-family: 'Inter', sans-serif;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+#MainMenu, footer {
+    visibility: hidden;
+}
+
+h1, h2, h3 {
+    font-family: 'Space Grotesk', sans-serif !important;
+    letter-spacing: -0.02em;
+}
+
+/* Frosted Glass Sidebar */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, rgba(10, 22, 40, 0.92) 0%, rgba(6, 14, 28, 0.96) 100%);
+    border-right: 1px solid rgba(56, 189, 248, 0.18);
+    backdrop-filter: blur(16px);
+}
+
+/* Sleek Pill Navigation in Sidebar */
+[data-testid="stSidebar"] [data-testid="stRadio"] > div {
+    gap: 6px;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(56, 189, 248, 0.12);
+    border-radius: 10px;
+    padding: 10px 14px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+    transform: translateX(3px);
+}
+
+/* Hero Banner & Glass Cards */
+.hero-box {
+    background: linear-gradient(135deg, rgba(14, 36, 64, 0.78) 0%, rgba(9, 21, 38, 0.88) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 18px;
+    padding: 26px 30px;
+    margin-bottom: 22px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+}
+
+.glass-card {
+    background: rgba(13, 27, 48, 0.65);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(12px);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.glass-card:hover {
+    border-color: rgba(56, 189, 248, 0.48);
+    transform: translateY(-2px);
+}
+
+/* KPI Metric Cards */
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, rgba(15, 31, 56, 0.78), rgba(9, 19, 36, 0.88));
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-left: 4px solid #38bdf8;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+[data-testid="stMetricLabel"] {
+    color: #94a3b8 !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+[data-testid="stMetricValue"] {
+    color: #f8fafc !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 1.85rem !important;
+}
+
+/* Forms, Inputs & Tabs */
+[data-testid="stForm"] {
+    background: rgba(12, 25, 45, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 16px;
+    padding: 24px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+[data-baseweb="input"] > div {
+    background-color: rgba(7, 15, 29, 0.85) !important;
+    border: 1px solid rgba(56, 189, 248, 0.25) !important;
+    border-radius: 10px !important;
+    color: #f1f5f9 !important;
+}
+[data-baseweb="input"] > div:focus-within {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25) !important;
+}
+
+.stTabs [data-baseweb="tab-list"] {
+    background: rgba(10, 20, 38, 0.75);
+    border-radius: 12px;
+    padding: 5px;
+    gap: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.16);
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 8px;
+    color: #94a3b8;
+    font-weight: 600;
+    padding: 8px 18px;
+}
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+    color: #ffffff !important;
+}
+
+/* Primary & Submit Buttons */
+.stButton > button, [data-testid="stFormSubmitButton"] > button {
+    background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    padding: 0.55rem 1.2rem !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35) !important;
+    transition: all 0.2s ease !important;
+}
+.stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.55) !important;
+}
+
+/* Risk Status Pills */
+.badge-high {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+.badge-med {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+.badge-low {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+</style>
+""", unsafe_allow_html=True)
+# ==========================================
 # USER AUTHENTICATION (LOGIN / SIGN UP)
 # ==========================================
 import base64
@@ -190,12 +375,17 @@ if "logged_in_user" not in st.session_state:
     st.session_state["logged_in_user"] = None
 
 if not st.session_state["logged_in_user"]:
-    col_l, col_m, col_r = st.columns([1, 1.5, 1])
+    col_l, col_m, col_r = st.columns([1, 1.4, 1])
     with col_m:
         st.markdown("""
-        <div class="hero-box" style="text-align:center;">
-            <h2 style="color:#38bdf8; margin-bottom:4px;">🌊 AI-Based Coastal Risk Mapping</h2>
-            <p style="color:#cbd5e1; margin-bottom:0;">Log in with your account or sign up once to get started</p>
+        <div class="hero-box" style="text-align:center; padding: 30px 24px;">
+            <div style="display:inline-block; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; font-size:0.75rem; font-weight:700; letter-spacing:0.08em; padding:4px 12px; border-radius:999px; margin-bottom:12px;">
+                GIS &bull; MACHINE LEARNING &bull; DECISION SUPPORT
+            </div>
+            <h1 style="color:#f8fafc; font-size:1.85rem; margin:0 0 8px 0;">🌊 AI-Based Coastal Risk Mapping</h1>
+            <p style="color:#94a3b8; font-size:0.95rem; margin:0;">
+                Sign in to access Indian coastline vulnerability analytics, interactive GIS maps, and personalized AI risk reports.
+            </p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -490,6 +680,20 @@ elif page == "🤖 AI Risk Analysis":
         }
         res = predict_coastal_risk(params)
         log_prediction(loc_name, state, params, res["risk_level"], res["risk_probability"], username=current_user)
+        color_map = {
+    "High Risk": ("#ef4444", "rgba(239, 68, 68, 0.16)", "🚨"),
+    "Medium Risk": ("#f59e0b", "rgba(245, 158, 11, 0.16)", "⚠️"),
+    "Low Risk": ("#10b981", "rgba(16, 185, 129, 0.16)", "✅"),
+}
+border_col, bg_col, icon = color_map.get(risk_level, ("#38bdf8", "rgba(56, 189, 248, 0.16)", "🌊"))
+
+st.markdown(f"""
+<div style="background:{bg_col}; border:1px solid {border_col}; border-left:6px solid {border_col}; border-radius:14px; padding:20px 24px; margin:14px 0;">
+    <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#cbd5e1; font-weight:600;">AI Vulnerability Assessment</div>
+    <div style="font-size:1.75rem; font-weight:700; color:#ffffff; margin:4px 0;">{icon} {risk_level} &mdash; {risk_probability:.1f}% Probability</div>
+    <div style="font-size:0.9rem; color:#e2e8f0;">Evaluated across 7 hydro-meteorological and coastal geomorphology parameters.</div>
+</div>
+""", unsafe_allow_html=True)
 
         # Save in session state for PDF report download
         st.session_state["last_prediction"] = {
