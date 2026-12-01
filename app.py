@@ -378,7 +378,7 @@ _init_users_table()
 if "logged_in_user" not in st.session_state:
     st.session_state["logged_in_user"] = None
 
-if not st.session_state["logged_in_user"]:
+if if not st.session_state["logged_in_user"]:
     st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=JetBrains+Mono:wght@400;600&display=swap');
