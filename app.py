@@ -430,7 +430,8 @@ df_locs = get_all_locations()
 # SIDEBAR NAVIGATION
 # ==========================================
 with st.sidebar:
-   st.markdown(f"""
+    st.markdown("## 🌊 Coastal Risk AI")
+    st.markdown(f"""
     <div style="background: rgba(15, 31, 56, 0.75); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
         <div style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 0.95rem;">
             {current_user[0].upper()}
