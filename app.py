@@ -80,6 +80,10 @@ st.markdown("""
 #MainMenu, footer {
     visibility: hidden;
 }
+/* Hide default multipage navigation (app / Admin Panel) */
+[data-testid="stSidebarNav"] {
+    display: none !important;
+}
 
 h1, h2, h3 {
     font-family: 'Space Grotesk', sans-serif !important;
