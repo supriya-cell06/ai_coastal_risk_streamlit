@@ -379,82 +379,41 @@ if not st.session_state["logged_in_user"]:
     with col_m:
         st.markdown("""
 <style>
+/* Fix top clipping so the full header & login card fit cleanly on screen */
 [data-testid="stMainBlockContainer"], .block-container {
+    padding-top: 2rem !important;
+    padding-bottom: 1.5rem !important;
     position: relative;
     z-index: 2;
 }
-/* 1. Incoming Wave Splash Intro (Plays before login appears) */
-#wave-intro-overlay {
+
+/* Subtle Geospatial Coordinate Grid */
+[data-testid="stAppViewContainer"]::before {
+    content: "";
     position: fixed;
     inset: 0;
-    z-index: 99999;
-    background: radial-gradient(circle at 50% 40%, #0c2744 0%, #040b16 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    background-image: 
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
     pointer-events: none;
-    animation: introFadeOut 0.85s cubic-bezier(0.4, 0, 0.2, 1) 2.1s forwards;
+    z-index: 0;
 }
-.intro-wave-surge {
-    position: absolute;
-    bottom: -10%;
-    left: 0;
-    width: 200%;
-    height: 55%;
-    background: linear-gradient(180deg, rgba(14, 165, 233, 0.35) 0%, rgba(2, 132, 199, 0.85) 100%);
-    border-radius: 42% 48% 0 0;
-    animation: surgeWave 2.4s ease-in-out forwards;
-}
-.intro-content {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    animation: introPop 0.7s ease-out forwards;
-}
-.intro-bar-wrap {
-    width: 220px;
-    height: 4px;
-    background: rgba(56, 189, 248, 0.2);
-    border-radius: 999px;
-    margin: 16px auto 0 auto;
-    overflow: hidden;
-}
-.intro-bar-fill {
-    width: 0%;
-    height: 100%;
-    background: linear-gradient(90deg, #0284c7, #38bdf8, #67e8f9);
-    animation: loadProgress 1.9s ease-in-out forwards;
-}
-@keyframes surgeWave {
-    0% { transform: translateX(0) translateY(60%); }
-    50% { transform: translateX(-25%) translateY(-10%); }
-    100% { transform: translateX(-50%) translateY(85%); }
-}
-@keyframes introPop {
-    0% { opacity: 0; transform: scale(0.92) translateY(12px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-@keyframes loadProgress {
-    0% { width: 0%; }
-    100% { width: 100%; }
-}
-@keyframes introFadeOut {
-    0% { opacity: 1; visibility: visible; }
-    100% { opacity: 0; visibility: hidden; }
-}
-/* 2. Continuous Rolling Ocean Waves Behind Login */
-#ocean-bg-waves {
+
+/* Realistic Thin Bathymetric Wave Contours (Sonar / Elevation Isolines) */
+#bathymetry-contours {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 42vh;
+    height: 46vh;
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 20%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 20%, transparent 100%);
 }
-.wave-layer {
+.contour-line {
     position: absolute;
     bottom: 0;
     left: 0;
@@ -462,52 +421,53 @@ if not st.session_state["logged_in_user"]:
     height: 100%;
     background-repeat: repeat-x;
     background-position: 0 bottom;
-    transform-origin: center bottom;
 }
-.wave-back {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%230284c7' fill-opacity='0.22' d='M0,192L60,186.7C120,181,240,171,360,181.3C480,192,600,224,720,218.7C840,213,960,171,1080,154.7C1200,139,1320,149,1380,154.7L1440,160L1440,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+.contour-1 {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-opacity='0.22' stroke-width='1.5' d='M0,180 C240,120 480,240 720,180 C960,120 1200,240 1440,180'/%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-opacity='0.14' stroke-width='1' d='M0,205 C240,145 480,265 720,205 C960,145 1200,265 1440,205'/%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-opacity='0.08' stroke-width='1' d='M0,230 C240,170 480,290 720,230 C960,170 1200,290 1440,230'/%3E%3C/svg%3E");
     background-size: 50% 100%;
-    animation: waveFlowLeft 16s linear infinite;
+    animation: driftLeft 22s linear infinite;
 }
-.wave-mid {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%2306b6d4' fill-opacity='0.26' d='M0,224L80,213.3C160,203,320,181,480,192C640,203,800,245,960,250.7C1120,256,1280,224,1360,208L1440,192L1440,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
-    background-size: 50% 90%;
-    animation: waveFlowRight 11s linear infinite;
+.contour-2 {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='none' stroke='%2322d3ee' stroke-opacity='0.28' stroke-width='1.6' d='M0,220 C360,280 540,140 720,220 C900,300 1080,160 1440,220'/%3E%3Cpath fill='none' stroke='%2322d3ee' stroke-opacity='0.14' stroke-width='1' d='M0,245 C360,305 540,165 720,245 C900,325 1080,185 1440,245'/%3E%3C/svg%3E");
+    background-size: 50% 100%;
+    animation: driftRight 16s linear infinite;
 }
-.wave-front {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%2338bdf8' fill-opacity='0.32' d='M0,256L60,245.3C120,235,240,213,360,218.7C480,224,600,256,720,261.3C840,267,960,245,1080,229.3C1200,213,1320,203,1380,197.3L1440,192L1440,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
-    background-size: 50% 80%;
-    animation: waveFlowLeft 7.5s linear infinite;
-}
-@keyframes waveFlowLeft {
+@keyframes driftLeft {
     0% { transform: translateX(0); }
     100% { transform: translateX(-50%); }
 }
-@keyframes waveFlowRight {
+@keyframes driftRight {
     0% { transform: translateX(-50%); }
     100% { transform: translateX(0); }
 }
+
+/* Polished Segmented Tabs for Login / Sign Up */
+.stTabs [data-baseweb="tab-list"] {
+    background: rgba(8, 18, 34, 0.85) !important;
+    border: 1px solid rgba(56, 189, 248, 0.2) !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+}
+.stTabs [data-baseweb="tab"] {
+    flex: 1 !important;
+    justify-content: center !important;
+    border-radius: 8px !important;
+    padding: 8px 16px !important;
+}
 </style>
-<div id="wave-intro-overlay">
-    <div class="intro-wave-surge"></div>
-    <div class="intro-content">
-        <div style="font-size:3.2rem; margin-bottom:8px;">🌊</div>
-        <div style="color:#38bdf8; font-size:0.8rem; font-weight:700; letter-spacing:0.18em; text-transform:uppercase;">Coastal Intelligence System</div>
-        <h1 style="color:#f8fafc; font-size:2.1rem; margin:6px 0 0 0;">AI-Based Coastal Risk Mapping</h1>
-        <div class="intro-bar-wrap"><div class="intro-bar-fill"></div></div>
-    </div>
+
+<div id="bathymetry-contours">
+    <div class="contour-line contour-1"></div>
+    <div class="contour-line contour-2"></div>
 </div>
-<div id="ocean-bg-waves">
-    <div class="wave-layer wave-back"></div>
-    <div class="wave-layer wave-mid"></div>
-    <div class="wave-layer wave-front"></div>
-</div>
-<div class="hero-box" style="text-align:center; padding: 30px 24px;">
-    <div style="display:inline-block; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; font-size:0.75rem; font-weight:700; letter-spacing:0.08em; padding:4px 12px; border-radius:999px; margin-bottom:12px;">
-        GIS &bull; MACHINE LEARNING &bull; DECISION SUPPORT
+
+<div class="hero-box" style="text-align:center; padding: 22px 24px; margin-bottom: 16px;">
+    <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); color:#38bdf8; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; padding:4px 12px; border-radius:999px; margin-bottom:10px;">
+        <span style="width:6px; height:6px; border-radius:50%; background:#38bdf8; display:inline-block;"></span>
+        SATELLITE GIS &bull; ML VULNERABILITY ENGINE
     </div>
-    <h1 style="color:#f8fafc; font-size:1.85rem; margin:0 0 8px 0;">🌊 AI-Based Coastal Risk Mapping</h1>
-    <p style="color:#94a3b8; font-size:0.95rem; margin:0;">
+    <h1 style="color:#f8fafc; font-size:1.7rem; margin:0 0 6px 0; line-height:1.25;">🌊 AI-Based Coastal Risk Mapping</h1>
+    <p style="color:#94a3b8; font-size:0.9rem; margin:0; line-height:1.45;">
         Sign in to access Indian coastline vulnerability analytics, interactive GIS maps, and personalized AI risk reports.
     </p>
 </div>
