@@ -381,272 +381,183 @@ if "logged_in_user" not in st.session_state:
 if not st.session_state["logged_in_user"]:
     st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=JetBrains+Mono:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&family=Inter:wght@400;600;700&display=swap');
 
-/* 1. Hide empty left sidebar & toolbar on login so everything is dead-center */
+/* 1. Hide empty left sidebar & toolbar so login is dead-center */
 [data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid="stToolbar"] {
     display: none !important;
 }
 
-/* 2. Fit the entire login screen cleanly without top/bottom clipping */
+/* 2. Fit full login screen cleanly without top or bottom clipping */
 [data-testid="stMainBlockContainer"], .block-container {
-    padding-top: 1.5rem !important;
+    padding-top: 1.4rem !important;
     padding-bottom: 1rem !important;
     max-width: 1150px !important;
     position: relative;
     z-index: 2;
 }
 
-/* 3. Persistent Tactical Radar Grid & Radial Glow behind Login */
+/* 3. Deep Ocean Background + Subtle Shimmering Water Ripples behind Login */
 [data-testid="stAppViewContainer"] {
-    background: radial-gradient(circle at 50% 42%, #0b253d 0%, #050d1a 55%, #02060d 100%) !important;
-}
-[data-testid="stAppViewContainer"]::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background-image:
-        linear-gradient(rgba(56, 189, 248, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
-    background-size: 46px 46px;
-    pointer-events: none;
-    z-index: 0;
+    background: radial-gradient(circle at 50% 35%, #0a2a47 0%, #041222 55%, #020813 100%) !important;
 }
 
-/* 4. Cinematic HUD Boot-Up Overlay (Plays on load, then fades out smoothly) */
-#hud-boot-overlay {
+/* 4. Full-Screen Realistic Ocean Wave Intro Overlay */
+#real-wave-intro {
     position: fixed;
     inset: 0;
     z-index: 999999;
-    background: radial-gradient(circle at 50% 48%, #0a2540 0%, #030812 65%, #010409 100%);
+    background: radial-gradient(circle at 50% 30%, #071e36 0%, #020a14 75%);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     pointer-events: none;
-    animation: hudFadeOut 0.85s cubic-bezier(0.4, 0, 0.2, 1) 3.1s forwards;
+    animation: oceanIntroFade 0.9s cubic-bezier(0.4, 0, 0.2, 1) 3.4s forwards;
 }
 
-.hud-grid-bg {
+/* Sunlit underwater caustic glow */
+.ocean-caustics {
+    position: absolute;
+    inset: -20%;
+    background:
+        radial-gradient(ellipse at 35% 45%, rgba(56, 189, 248, 0.22) 0%, transparent 55%),
+        radial-gradient(ellipse at 68% 55%, rgba(6, 182, 212, 0.2) 0%, transparent 50%);
+    filter: url(#real-water-filter);
+    animation: causticShift 4s ease-in-out infinite alternate;
+}
+
+/* Surging Real Ocean Wave Body */
+.real-wave-surge {
+    position: absolute;
+    left: -15%;
+    right: -15%;
+    bottom: -18%;
+    height: 88vh;
+    background: linear-gradient(
+        180deg,
+        rgba(240, 249, 255, 0.95) 0%,
+        rgba(125, 211, 252, 0.85) 3.5%,
+        rgba(14, 165, 233, 0.78) 11%,
+        rgba(3, 105, 161, 0.88) 32%,
+        rgba(7, 47, 84, 0.96) 68%,
+        rgba(2, 12, 27, 1) 100%
+    );
+    border-radius: 46% 54% 0 0 / 16% 20% 0 0;
+    box-shadow:
+        0 -14px 45px rgba(56, 189, 248, 0.55),
+        inset 0 18px 36px rgba(255, 255, 255, 0.45);
+    filter: url(#real-water-filter);
+    transform: translateY(100%) scaleX(1.05);
+    animation: waveCrashIn 3.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Secondary Rolling Swell Layer for Depth */
+.real-wave-swell {
+    position: absolute;
+    left: -20%;
+    right: -20%;
+    bottom: -22%;
+    height: 76vh;
+    background: linear-gradient(
+        180deg,
+        rgba(224, 242, 254, 0.75) 0%,
+        rgba(34, 211, 238, 0.55) 5%,
+        rgba(2, 132, 199, 0.72) 25%,
+        rgba(4, 24, 48, 0.95) 85%
+    );
+    border-radius: 52% 48% 0 0 / 18% 14% 0 0;
+    filter: url(#real-water-filter);
+    transform: translateY(105%);
+    animation: waveSwellIn 3.5s cubic-bezier(0.25, 1, 0.5, 1) 0.18s forwards;
+}
+
+/* Sea-Spray Mist & Rising Water Droplets */
+.sea-spray-particles {
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
-    background-size: 44px 44px;
+        radial-gradient(2.5px 2.5px at 22% 58%, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+        radial-gradient(3px 3px at 38% 48%, rgba(186, 230, 253, 0.85) 50%, transparent 100%),
+        radial-gradient(2px 2px at 52% 44%, rgba(255, 255, 255, 0.95) 50%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 66% 52%, rgba(125, 211, 252, 0.8) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 60%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 45% 65%, rgba(224, 242, 254, 0.9) 50%, transparent 100%);
     opacity: 0;
-    animation: gridReveal 0.8s ease-out 0.35s forwards;
-}
-.hud-particles {
-    position: absolute;
-    inset: 0;
-    background-image:
-        radial-gradient(1.5px 1.5px at 18% 28%, rgba(125, 211, 252, 0.75) 50%, transparent 100%),
-        radial-gradient(2px 2px at 78% 22%, rgba(56, 189, 248, 0.8) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 32% 74%, rgba(125, 211, 252, 0.65) 50%, transparent 100%),
-        radial-gradient(2px 2px at 84% 68%, rgba(34, 211, 238, 0.75) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 62% 38%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 24% 52%, rgba(56, 189, 248, 0.65) 50%, transparent 100%);
-    opacity: 0;
-    animation: gridReveal 1s ease-out 0.5s forwards;
+    animation: sprayRise 2.4s ease-out 0.55s forwards;
 }
 
-.hud-laser-line {
-    position: absolute;
-    top: 46%;
-    left: 8%;
-    right: 8%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent 0%, #0284c7 20%, #38bdf8 50%, #0284c7 80%, transparent 100%);
-    box-shadow: 0 0 18px #38bdf8, 0 0 36px rgba(56, 189, 248, 0.8);
-    transform: scaleX(0);
-    animation: laserSlice 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
-}
-
-.hud-bracket {
-    position: fixed;
-    width: 28px;
-    height: 28px;
-    border-color: rgba(56, 189, 248, 0.65);
-    border-style: solid;
-    z-index: 3;
-    pointer-events: none;
-}
-.hud-tl { top: 22px; left: 22px; border-width: 2px 0 0 2px; }
-.hud-tr { top: 22px; right: 22px; border-width: 2px 2px 0 0; }
-.hud-bl { bottom: 22px; left: 22px; border-width: 0 0 2px 2px; }
-.hud-br { bottom: 22px; right: 22px; border-width: 0 2px 2px 0; }
-
-.hud-telemetry-tl {
-    position: absolute;
-    top: 32px;
-    left: 60px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.16em;
-    color: #38bdf8;
-    opacity: 0;
-    animation: gridReveal 0.6s ease-out 0.65s forwards;
-}
-.hud-telemetry-br {
-    position: absolute;
-    bottom: 32px;
-    right: 60px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.16em;
-    color: #38bdf8;
-    opacity: 0;
-    animation: gridReveal 0.6s ease-out 0.85s forwards;
-}
-
-.hud-core-wrap {
+/* Popping-Up Words Container */
+.wave-words-stage {
     position: relative;
-    width: 156px;
-    height: 156px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 26px;
-}
-.hud-core-glow {
-    position: absolute;
-    inset: 14px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(2, 132, 199, 0.12) 55%, transparent 75%);
-    box-shadow: 0 0 45px rgba(56, 189, 248, 0.45);
-    opacity: 0;
-    animation: corePulse 1.4s ease-out 0.7s forwards;
-}
-.hud-ring-svg {
-    width: 156px;
-    height: 156px;
-    transform: rotate(-90deg);
-}
-.hud-ring-circle {
-    fill: none;
-    stroke: #38bdf8;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-dasharray: 440;
-    stroke-dashoffset: 440;
-    filter: drop-shadow(0 0 10px #38bdf8);
-    animation: drawRing 1.15s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
-}
-.hud-emblem {
-    position: absolute;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 2.4rem;
-    font-weight: 800;
-    color: #e0f2fe;
-    text-shadow: 0 0 20px rgba(56, 189, 248, 0.95);
-    opacity: 0;
-    animation: corePulse 0.7s ease-out 0.9s forwards;
-}
-
-.hud-title-reveal {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 2.35rem;
-    font-weight: 800;
-    letter-spacing: 0.24em;
-    color: #f8fafc;
+    z-index: 10;
     text-align: center;
-    text-transform: uppercase;
-    text-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+    padding: 0 20px;
+}
+
+.pop-pill {
+    display: inline-block;
+    background: rgba(2, 16, 34, 0.65);
+    border: 1px solid rgba(186, 230, 253, 0.55);
+    color: #e0f2fe;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(8px);
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
-    animation: titleReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 1.25s forwards;
-}
-.hud-title-reveal span {
-    color: #38bdf8;
-    text-shadow: 0 0 26px rgba(56, 189, 248, 0.95);
+    transform: scale(0.3) translateY(30px);
+    animation: wordPopSpring 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s forwards;
 }
 
-@keyframes laserSlice {
-    0% { transform: scaleX(0); opacity: 0.4; }
-    65% { transform: scaleX(1); opacity: 1; }
-    100% { transform: scaleX(1); opacity: 0.22; }
-}
-@keyframes gridReveal {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-@keyframes drawRing {
-    to { stroke-dashoffset: 0; }
-}
-@keyframes corePulse {
-    0% { opacity: 0; transform: scale(0.85); }
-    100% { opacity: 1; transform: scale(1); }
-}
-@keyframes titleReveal {
-    0% { opacity: 0; transform: translateY(10px) scale(0.97); letter-spacing: 0.32em; }
-    100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 0.24em; }
-}
-@keyframes hudFadeOut {
-    0% { opacity: 1; visibility: visible; }
-    100% { opacity: 0; visibility: hidden; }
+.pop-headline {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
 }
 
-/* 5. Clean Login Tabs & Compact Form Styling */
-.stTabs [data-baseweb="tab-list"] {
-    background: rgba(8, 18, 34, 0.88) !important;
-    border: 1px solid rgba(56, 189, 248, 0.25) !important;
-    border-radius: 12px !important;
-    padding: 4px !important;
+.pop-word {
+    display: inline-block;
+    color: #ffffff;
+    text-shadow:
+        0 6px 24px rgba(2, 12, 27, 0.85),
+        0 0 28px rgba(56, 189, 248, 0.75);
+    opacity: 0;
+    transform: scale(0.25) translateY(45px);
 }
-.stTabs [data-baseweb="tab"] {
-    flex: 1 !important;
-    justify-content: center !important;
-    white-space: nowrap !important;
-    border-radius: 8px !important;
-    padding: 8px 18px !important;
+
+.pop-w1 { animation: wordPopSpring 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.95s forwards; }
+.pop-w2 {
+    color: #7dd3fc;
+    animation: wordPopSpring 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1.2s forwards;
 }
-[data-testid="stForm"] {
-    padding: 18px 22px !important;
+.pop-w3 { animation: wordPopSpring 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1.45s forwards; }
+
+.pop-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: #e0f2fe;
+    margin-top: 14px;
+    text-shadow: 0 2px 12px rgba(2, 12, 27, 0.9);
+    opacity: 0;
+    transform: scale(0.6) translateY(22px);
+    animation: wordPopSpring 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 1.75s forwards;
 }
-</style>
 
-<div class="hud-bracket hud-tl"></div>
-<div class="hud-bracket hud-tr"></div>
-<div class="hud-bracket hud-bl"></div>
-<div class="hud-bracket hud-br"></div>
-
-<div id="hud-boot-overlay">
-    <div class="hud-grid-bg"></div>
-    <div class="hud-particles"></div>
-    <div class="hud-telemetry-tl">&#9679; SATELLITE TELEMETRY ACTIVE</div>
-    <div class="hud-telemetry-br">COASTAL SCAN 100%</div>
-    <div class="hud-laser-line"></div>
-    <div class="hud-core-wrap">
-        <div class="hud-core-glow"></div>
-        <svg class="hud-ring-svg" viewBox="0 0 156 156">
-            <circle class="hud-ring-circle" cx="78" cy="78" r="70"></circle>
-        </svg>
-        <div class="hud-emblem">🌊</div>
-    </div>
-    <div class="hud-title-reveal">COASTAL RISK <span>AI</span></div>
-</div>
-""", unsafe_allow_html=True)
-
-    col_l, col_m, col_r = st.columns([0.8, 2.4, 0.8])
-    with col_m:
-        st.markdown("""
-<div class="hero-box" style="text-align:center; padding: 20px 24px; margin-bottom: 14px;">
-    <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; font-size:0.72rem; font-weight:700; letter-spacing:0.12em; padding:4px 14px; border-radius:999px; margin-bottom:10px; white-space:nowrap;">
-        <span style="width:6px; height:6px; border-radius:50%; background:#38bdf8; display:inline-block;"></span>
-        SATELLITE GIS &bull; ML VULNERABILITY ENGINE
-    </div>
-    <h1 style="color:#f8fafc; font-size:1.72rem; margin:0 0 6px 0; line-height:1.2; white-space:nowrap;">🌊 AI-Based Coastal Risk Mapping</h1>
-    <p style="color:#94a3b8; font-size:0.88rem; margin:0; line-height:1.4;">
-        Sign in to access Indian coastline vulnerability analytics, interactive GIS maps, and personalized AI risk reports.
-    </p>
-</div>
-""", unsafe_allow_html=True)
-
-        tab_login, tab_signup = st.tabs(["🔒 Login", "📝 Sign Up"])
-
-        with tab_login:
+@keyframes waveCrashIn {
+    0% { transform: translateY(100%) rotate(-1.5deg) scaleX(1.06); }
+    42% { transform: translateY(12%) rotate(1deg) scaleX(1.02); }
             with st.form("user_login_form"):
                 u_name = st.text_input("Username", placeholder="Enter your username")
                 u_pass = st.text_input("Password", type="password", placeholder="Enter your password")
